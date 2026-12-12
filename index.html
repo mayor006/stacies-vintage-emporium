@@ -278,7 +278,11 @@ footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
   /* the object owns the lower three quarters and bleeds off the bottom */
   .hero__still{display:block;position:absolute;left:0;right:0;bottom:0;z-index:0;
     pointer-events:none}
-  .hero__still img{display:block;width:100%;height:auto}
+  /* A ceiling as well as a width: at 570px wide a full-width cut-out stands
+     860px tall in an 800px window, so its rim is cut off and it rides up over
+     the headline. Whichever bound bites first wins. */
+  .hero__still img{display:block;margin:0 auto;width:auto;height:auto;
+    max-width:100%;max-height:72dvh}
   /* the copy and the one action sit over it */
   .hero .wrap{position:relative;z-index:2}
   /* .hero .wrap above outranks a lone .hero__act, so this is qualified too,
