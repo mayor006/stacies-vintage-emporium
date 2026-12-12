@@ -186,19 +186,17 @@ body.diving .band-wrap{z-index:3}
 .card__cap{margin-top:16px}
 .card__cap h3{margin:0;display:flex;align-items:baseline;justify-content:space-between;
   gap:14px;font:700 clamp(.96rem,1.25vw,1.12rem)/1.2 var(--display);letter-spacing:-.02em}
-/* Drawn from two borders, not typed as a character. U+2197 is in the emoji
-   set, so on a machine whose display font lacks the glyph the browser falls
-   through to the colour emoji font and every card heading sprouts an emoji.
-   A border chevron cannot be reached by font fallback at all. */
-.card__cap h3::after{content:"";flex:none;align-self:flex-start;margin-top:.34em;
-  width:.42em;height:.42em;
-  border-top:.11em solid var(--gold);border-right:.11em solid var(--gold);
-  transform:rotate(45deg);opacity:.55;
-  transition:opacity .35s,transform .35s var(--ease)}
-/* translate before rotate, or the shift runs along the rotated axes and the
-   chevron slides sideways instead of up and to the right */
+/* Drawn, not typed. U+2197 is in the emoji set, so a display font without
+   the glyph fell through to the colour emoji font and put an emoji on all
+   fifteen headings. A border corner rotated 45deg only ever points right,
+   so this is the arrow itself, as a two-stroke mark nothing can substitute.
+   The gold is literal here because a background image cannot read a var. */
+.card__cap h3::after{content:"";flex:none;align-self:flex-start;margin-top:.26em;
+  width:.66em;height:.66em;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a6a2c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M7 17 17 7'/><path d='M9 7h8v8'/></svg>") center/contain no-repeat;
+  opacity:.55;transition:opacity .35s,transform .35s var(--ease)}
 .card:hover .card__cap h3::after,.card:focus-within .card__cap h3::after{
-  opacity:1;transform:translate(2px,-2px) rotate(45deg)}
+  opacity:1;transform:translate(2px,-2px)}
 .card__cap .no{margin-bottom:9px;font-size:.6rem;letter-spacing:.26em}
 .card__cap .origin{font-size:.78rem;margin-top:.45rem}
 .card__full{display:none}
