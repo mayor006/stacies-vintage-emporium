@@ -87,14 +87,14 @@ a{color:inherit}
    instead of floating on blank paper. It is held at half strength and masked
    away before the row reaches it, so the copy keeps its contrast and the
    room dissolves rather than ending on an edge. */
-.hero__room{position:absolute;left:0;right:0;top:0;height:64%;z-index:0;
-  background:url(room/salon.webp) center top/cover no-repeat;opacity:.5;
+.hero__room{position:absolute;left:0;right:0;top:0;height:80%;z-index:0;
+  background:url(room/salon.webp) center top/cover no-repeat;opacity:.46;
   /* Clear of the copy, in px not %, so a short window cannot slide the fade
      up under the text: the gold eyebrow holds only 4.53:1 on bare paper and
      any room behind it drops that under AA. It rises once the copy is past
      and is gone again before the row ends. */
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 196px,#000 272px,#000 80%,transparent 97%);
-  mask-image:linear-gradient(180deg,transparent 0,transparent 196px,#000 272px,#000 80%,transparent 97%)}
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 196px,rgba(0,0,0,.25) 290px,rgba(0,0,0,.6) 380px,#000 460px,#000 80%,transparent 97%);
+  mask-image:linear-gradient(180deg,transparent 0,transparent 196px,rgba(0,0,0,.25) 290px,rgba(0,0,0,.6) 380px,#000 460px,#000 80%,transparent 97%)}
 .band-wrap{position:relative;flex:1 1 auto;min-height:clamp(240px,42vh,560px)}
 /* The curved row needs width to read as a cylinder. A phone has none: at
    375px only two tiles survive and the far one balloons past the camera.
@@ -186,10 +186,19 @@ body.diving .band-wrap{z-index:3}
 .card__cap{margin-top:16px}
 .card__cap h3{margin:0;display:flex;align-items:baseline;justify-content:space-between;
   gap:14px;font:700 clamp(.96rem,1.25vw,1.12rem)/1.2 var(--display);letter-spacing:-.02em}
-.card__cap h3::after{content:"↗";flex:none;color:var(--gold);font-size:.82em;opacity:.55;
+/* Drawn from two borders, not typed as a character. U+2197 is in the emoji
+   set, so on a machine whose display font lacks the glyph the browser falls
+   through to the colour emoji font and every card heading sprouts an emoji.
+   A border chevron cannot be reached by font fallback at all. */
+.card__cap h3::after{content:"";flex:none;align-self:flex-start;margin-top:.34em;
+  width:.42em;height:.42em;
+  border-top:.11em solid var(--gold);border-right:.11em solid var(--gold);
+  transform:rotate(45deg);opacity:.55;
   transition:opacity .35s,transform .35s var(--ease)}
+/* translate before rotate, or the shift runs along the rotated axes and the
+   chevron slides sideways instead of up and to the right */
 .card:hover .card__cap h3::after,.card:focus-within .card__cap h3::after{
-  opacity:1;transform:translate(2px,-2px)}
+  opacity:1;transform:translate(2px,-2px) rotate(45deg)}
 .card__cap .no{margin-bottom:9px;font-size:.6rem;letter-spacing:.26em}
 .card__cap .origin{font-size:.78rem;margin-top:.45rem}
 .card__full{display:none}
@@ -326,7 +335,7 @@ footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
     <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1'%20height='1'/%3E" alt="Medici vase painted with the park at Saint-Cloud, S&egrave;vres, 1811">
   </picture>
   <div class="wrap hero__act">
-    <a class="cta" href="#catalogue"><i>&#8594;</i>Enter the catalogue</a>
+    <a class="cta" href="#catalogue"><i>&#8594;&#xFE0E;</i>Enter the catalogue</a>
   </div>
 </section>
 
@@ -742,8 +751,8 @@ Veneer on Door: Different types of Maple (maple-curly, tiger-maple, maple-quilte
 <div class="view" id="view" role="dialog" aria-modal="true" aria-label="Enlarged plate">
   <div class="view__inner">
     <div class="view__bar">
-      <button class="icon" id="prev" type="button" aria-label="Previous plate">&#8592;</button>
-      <button class="icon" id="next" type="button" aria-label="Next plate">&#8594;</button>
+      <button class="icon" id="prev" type="button" aria-label="Previous plate">&#8592;&#xFE0E;</button>
+      <button class="icon" id="next" type="button" aria-label="Next plate">&#8594;&#xFE0E;</button>
       <button class="icon" id="shut" type="button" aria-label="Close">&#215;</button>
     </div>
     <figure class="fig" id="viewFig"></figure>
