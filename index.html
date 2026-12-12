@@ -71,8 +71,11 @@ a{color:inherit}
 .hero{position:relative;display:flex;flex-direction:column;min-height:100dvh;
   overflow:hidden}
 .hero .wrap{width:100%;position:relative;z-index:2}
-.hero__head{display:flex;align-items:flex-end;justify-content:space-between;
-  gap:28px;flex-wrap:wrap;padding-block:clamp(6px,1.2vw,18px) clamp(10px,1.8vw,24px)}
+.hero__head{padding-block:clamp(6px,1.2vw,18px) clamp(10px,1.8vw,24px)}
+/* flex:none, or the column squeezes this block and clips the button's
+   lower edge on a short screen; the row above absorbs the difference */
+.hero__act{display:flex;justify-content:center;flex:none;
+  padding-block:clamp(12px,2vw,26px) clamp(20px,3.2vw,44px)}
 .label{margin:0 0 14px;font:600 .66rem/1 var(--display);letter-spacing:.26em;
   text-transform:uppercase;color:var(--gold)}
 .hero h1{margin:0;max-width:32ch;
@@ -91,8 +94,9 @@ a{color:inherit}
 
 /* ── the push through the band ────────────────────────────────────── */
 .js .screen[hidden]{display:none}
-.js .hero__head,.js .hero .bar{transition:opacity .45s ease,transform .55s var(--ease)}
+.js .hero__head,.js .hero__act,.js .hero .bar{transition:opacity .45s ease,transform .55s var(--ease)}
 body.transit .hero__head,body.transit .hero .bar{opacity:0;transform:translateY(-14px)}
+body.transit .hero__act{opacity:0;transform:translateY(14px)}
 /* The dive. Scaling the row itself meant re-rendering every facet of every
    tile each frame, which is what made it stutter. Instead one flat picture
    of plate one is laid exactly over its tile, the row is dropped, and that
@@ -224,6 +228,7 @@ footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
      .transit rules below and the copy could never fade out again */
   .hero .bar{animation:fade .8s ease backwards}
   .hero__head{animation:rise .95s var(--ease) .15s backwards}
+  .hero__act{animation:rise .95s var(--ease) .3s backwards}
   @supports (animation-timeline:view()){
     .plate .fig,.plate__body,.card{animation:rise linear both;animation-timeline:view();
       animation-range:entry 4% entry 44%}
@@ -249,6 +254,9 @@ footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
   .ghost{padding:10px 15px;letter-spacing:.1em;font-size:.62rem}
   .cta{padding:6px 18px 6px 6px;font-size:.7rem}
   .cta i{width:34px;height:34px}
+  /* the row still fills what is left over; this only stops its minimum from
+     pushing the action past the fold on a short phone */
+  .band-wrap{min-height:clamp(200px,32vh,420px)}
   .plate,.view__inner,.grid{grid-template-columns:1fr}
   .plate .fig img{max-width:300px}
   .card .fig{min-height:0}
@@ -265,15 +273,15 @@ footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
       <a class="ghost" href="#visiting">Visiting</a>
     </header>
     <div class="hero__head">
-      <div>
-        <p class="label">By appointment in Hudson, New York</p>
-        <h1>An American collection of French decorative arts, <em>shown not sold</em></h1>
-      </div>
-      <a class="cta" href="#catalogue"><i>&#8594;</i>Enter the catalogue</a>
+      <p class="label">By appointment in Hudson, New York</p>
+      <h1>An American collection of French decorative arts, <em>shown not sold</em></h1>
     </div>
   </div>
   <div class="band-wrap">
     <div class="band" id="band" aria-hidden="true"></div>
+  </div>
+  <div class="wrap hero__act">
+    <a class="cta" href="#catalogue"><i>&#8594;</i>Enter the catalogue</a>
   </div>
 </section>
 
