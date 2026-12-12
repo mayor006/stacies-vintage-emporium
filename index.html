@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stacie&rsquo;s Vintage Emporium</title>
+<meta name="claude:search" content="A light two-screen site for an American dealer in nineteenth-century French decorative arts, in the Hudson Valley. The landing screen is a curved row of objects streaming around the inside of a cylinder, flat at the centre and bending toward the viewer at both ends; entering the catalogue rolls the first piece to the front and pushes through it. Inside: chairs, a sofa, cabinets, Sevres porcelain, ormolu, a Barye bronze, Galle glass and three New York pieces by the emigre cabinetmaker Charles-Honore Lannuier, each with its maker, materials, measurements and a short history, opened in an enlarged view with arrow keys. Warm white and gold, heavy geometric sans. Viewing by appointment in Hudson, New York. Nothing is for sale.">
+<!-- Plate photographs are public-domain (CC0) images from the collection of The
+     Metropolitan Museum of Art, New York. CC0 waives attribution; the accession
+     number for each plate is in plates.json alongside this file. The files under
+     tiles/ are the same photographs fitted to one aspect, their studio grounds
+     extended by edge replication so the curved band crops nothing. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f5f3ee;        /* page */
+  --card:#fffefb;
+  --ink:#14120d;          /* text */
+  --muted:#6d665b;
+  --gold:#8a6a2c;         /* accent at text sizes, passes AA on paper */
+  --gold-fill:#e3b964;    /* accent as a fill, dark text on top */
+  --rule:rgba(138,106,44,.34);
+  --hair:rgba(20,18,13,.13);
+  --shadow:rgba(58,46,22,.26);
+
+  --display:"Montserrat",'Helvetica Neue',Arial,sans-serif;
+  --body:"DM Sans",'Helvetica Neue',Arial,sans-serif;
+
+  --gut:clamp(18px,4vw,56px);
+  --measure:58ch;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 1rem/1.7 var(--body);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+::selection{background:rgba(227,185,100,.4)}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:var(--gut)}
+
+/* ── shared chrome ────────────────────────────────────────────────── */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding-block:18px}
+.wm{display:block;font:800 1.08rem/1 var(--display);letter-spacing:-.02em;
+  text-decoration:none}
+.wm small{display:block;margin-top:6px;font:600 .55rem/1 var(--display);
+  letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.ghost{font:600 .68rem/1 var(--display);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;background:none;cursor:pointer;
+  border:1px solid var(--hair);border-radius:999px;padding:12px 20px;
+  transition:color .3s,border-color .3s}
+.ghost:hover{color:var(--gold);border-color:var(--rule)}
+.cta{display:inline-flex;align-items:center;gap:12px;text-decoration:none;
+  background:var(--gold-fill);color:var(--ink);border:0;border-radius:999px;
+  padding:7px 26px 7px 7px;cursor:pointer;
+  font:700 .8rem/1 var(--display);letter-spacing:.08em;text-transform:uppercase;
+  white-space:nowrap;transition:transform .3s var(--ease),box-shadow .3s}
+.cta i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  background:var(--ink);color:var(--gold-fill);font-style:normal;font-size:1rem;
+  transition:transform .4s var(--ease)}
+.cta:hover{transform:translateY(-2px);box-shadow:0 16px 28px -16px var(--shadow)}
+.cta:hover i{transform:translateX(3px)}
+.cta:active{transform:translateY(0) scale(.99)}
+
+/* ── screen one: the curved band ──────────────────────────────────── */
+.hero{position:relative;display:flex;flex-direction:column;min-height:100dvh;
+  overflow:hidden}
+.hero .wrap{width:100%;position:relative;z-index:2}
+.hero__head{display:flex;align-items:flex-end;justify-content:space-between;
+  gap:28px;flex-wrap:wrap;padding-block:clamp(6px,1.2vw,18px) clamp(10px,1.8vw,24px)}
+.label{margin:0 0 14px;font:600 .66rem/1 var(--display);letter-spacing:.26em;
+  text-transform:uppercase;color:var(--gold)}
+.hero h1{margin:0;max-width:32ch;
+  font:700 clamp(1.6rem,3.3vw,2.7rem)/1.06 var(--display);
+  letter-spacing:-.034em;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--gold)}
+
+.band-wrap{position:relative;flex:1 1 auto;min-height:clamp(240px,42vh,560px)}
+.band{position:absolute;inset:0;opacity:0;pointer-events:none;
+  transition:opacity .6s ease,transform 1s var(--ease)}
+.tile{position:absolute;transform-style:preserve-3d}
+.slice{position:absolute;top:0;overflow:hidden;background:var(--card)}
+.slice:first-child{border-radius:10px 0 0 10px}
+.slice:last-child{border-radius:0 10px 10px 0}
+.slice img{position:absolute;top:0;max-width:none;object-fit:cover}
+
+/* ── the push through the band ────────────────────────────────────── */
+.js .screen[hidden]{display:none}
+.js .hero__head,.js .hero .bar{transition:opacity .45s ease,transform .55s var(--ease)}
+body.transit .hero__head,body.transit .hero .bar{opacity:0;transform:translateY(-14px)}
+/* The dive. Scaling the row itself meant re-rendering every facet of every
+   tile each frame, which is what made it stutter. Instead one flat picture
+   of plate one is laid exactly over its tile, the row is dropped, and that
+   single layer is what the camera pushes into: one GPU transform. */
+body.diving .band{opacity:0;transition:opacity .22s ease}
+body.diving .band-wrap{z-index:3}
+.plate-dive{position:absolute;z-index:3;max-width:none;object-fit:cover;
+  transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;
+  transition:transform .72s cubic-bezier(.5,0,.78,.36)}
+.cat-screen.enter{animation:comeThrough .85s var(--ease) both}
+
+/* ── screen two: the catalogue ────────────────────────────────────── */
+.cat-bar{position:sticky;top:0;z-index:20;background:var(--paper);
+  border-bottom:1px solid var(--hair)}
+.cat{padding-top:clamp(34px,6vw,76px)}
+.cat__head{padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.cat__head h1{margin:0;font:800 clamp(1.6rem,3.2vw,2.5rem)/1 var(--display);
+  letter-spacing:-.03em}
+.cat__head p{margin:.85rem 0 0;color:var(--muted);font-size:.93rem;max-width:52ch}
+
+.no{margin:0 0 12px;font:700 .67rem/1 var(--display);letter-spacing:.3em;
+  text-transform:uppercase;color:var(--gold)}
+.ref{color:var(--muted);margin-left:.9em;letter-spacing:.2em}
+.origin{margin:.6rem 0 0;color:var(--muted);font-size:.9rem}
+.hist{max-width:var(--measure)}
+.hist p{margin:1.05rem 0 0;font-size:.97rem}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.5rem;margin:1.6rem 0 0;
+  padding-top:1.25rem;border-top:1px solid var(--hair);font-size:.79rem;line-height:1.6}
+.specs dt{font:600 .68rem/1.6 var(--display);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted)}
+.specs dd{margin:0}
+.detail{margin:1.5rem 0 0;font-size:.91rem;color:var(--muted);
+  border-left:1px solid var(--rule);padding-left:1rem;max-width:var(--measure)}
+.detail b{display:block;margin-bottom:.35rem;font:700 .68rem/1 var(--display);
+  letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.fig{position:relative;margin:0}
+.fig img{position:relative;background:var(--card);
+  transition:transform .7s var(--ease),border-color .7s,box-shadow .7s}
+
+.plate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(22px,4vw,70px);align-items:center;
+  padding-block:clamp(34px,5vw,64px) clamp(40px,6vw,82px)}
+.plate .fig{display:grid;place-items:center;padding:clamp(10px,2vw,26px)}
+.plate .fig img{width:100%;max-width:430px;aspect-ratio:4/5;object-fit:cover;
+  border:1px solid var(--hair);
+  box-shadow:0 26px 48px -28px var(--shadow)}
+.plate:hover .fig img{transform:translateY(-6px);border-color:var(--rule);
+  box-shadow:0 38px 60px -30px var(--shadow)}
+.plate h3{margin:0;font:800 clamp(1.5rem,2.9vw,2.2rem)/1.08 var(--display);
+  letter-spacing:-.03em;text-wrap:balance}
+.pill-btn{margin-top:1.7rem;border:1px solid var(--rule);border-radius:999px;color:var(--ink);
+  font:700 .74rem/1 var(--display);letter-spacing:.18em;text-transform:uppercase;
+  padding:.95rem 1.7rem;cursor:pointer;
+  background:linear-gradient(var(--gold-fill),var(--gold-fill)) left center/0% 100% no-repeat,transparent;
+  transition:background-size .45s var(--ease),border-color .35s,transform .15s}
+.pill-btn:hover,.pill-btn:focus-visible{background-size:100% 100%;border-color:var(--gold-fill)}
+.pill-btn:active{transform:scale(.98)}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(30px,3.8vw,56px) clamp(16px,2.2vw,34px);align-items:start;
+  padding-top:clamp(22px,3vw,38px);border-top:1px solid var(--hair)}
+.card{position:relative}
+.card .fig{display:block}
+/* the source cells are cut to 4:5, so cover crops nothing; it is here to keep
+   the wall square if a cell is ever re-rendered at another size */
+.card .fig img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;
+  border:1px solid var(--hair);box-shadow:0 18px 34px -24px var(--shadow)}
+.card:hover .fig img{transform:translateY(-6px);border-color:var(--rule);
+  box-shadow:0 30px 46px -26px var(--shadow)}
+.card__cap{margin-top:16px}
+.card__cap h3{margin:0;display:flex;align-items:baseline;justify-content:space-between;
+  gap:14px;font:700 clamp(.96rem,1.25vw,1.12rem)/1.2 var(--display);letter-spacing:-.02em}
+.card__cap h3::after{content:"↗";flex:none;color:var(--gold);font-size:.82em;opacity:.55;
+  transition:opacity .35s,transform .35s var(--ease)}
+.card:hover .card__cap h3::after,.card:focus-within .card__cap h3::after{
+  opacity:1;transform:translate(2px,-2px)}
+.card__cap .no{margin-bottom:9px;font-size:.6rem;letter-spacing:.26em}
+.card__cap .origin{font-size:.78rem;margin-top:.45rem}
+.card__full{display:none}
+.card__hit{position:absolute;inset:0;z-index:2;background:none;border:0;padding:0;
+  cursor:pointer;border-radius:0}
+.card__hit:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+
+/* ── visiting ─────────────────────────────────────────────────────── */
+.visit{padding-block:clamp(60px,9vw,120px)}
+.visit h2{margin:0 0 clamp(26px,3.4vw,46px);max-width:16ch;
+  font:800 clamp(1.8rem,3.5vw,2.7rem)/1.05 var(--display);letter-spacing:-.034em}
+.visit__cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);
+  gap:clamp(24px,4vw,66px);align-items:start}
+.visit__cols > p{margin:0;color:var(--muted);max-width:46ch;font-size:1.02rem}
+.contact{padding-left:clamp(18px,2.4vw,34px);border-left:1px solid var(--rule)}
+.addr{font-style:normal;font-size:1.04rem;line-height:1.65}
+.mail{display:inline-block;margin-top:1.1rem;color:var(--gold);text-decoration:none;
+  font-size:1.04rem;border-bottom:1px solid var(--rule);word-break:break-word;
+  transition:border-color .3s}
+.mail:hover{border-bottom-color:var(--gold)}
+footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
+  flex-wrap:wrap;gap:8px 28px;justify-content:space-between;font-size:.76rem;
+  color:var(--muted);letter-spacing:.05em}
+
+/* ── look closer ──────────────────────────────────────────────────── */
+.view{position:fixed;inset:0;z-index:40;display:none;background:var(--paper);
+  padding:clamp(14px,3vw,40px);overflow-y:auto}
+.view[open]{display:block;animation:fade .3s ease both}
+.view__inner{max-width:1080px;margin:auto;min-height:100%;display:grid;
+  grid-template-columns:1.05fr .95fr;gap:clamp(20px,4vw,56px);align-items:center}
+.view__bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;justify-content:flex-end;
+  grid-column:1/-1;align-self:start}
+.view .fig{display:grid;place-items:center}
+.view .fig img{max-width:600px;max-height:70vh;width:auto;border:1px solid var(--hair);
+  box-shadow:0 30px 56px -30px var(--shadow)}
+.view__txt{max-width:var(--measure)}
+.view__txt .card__full,.view__txt .hist{display:block}
+.view__txt h3{margin:0;font:800 clamp(1.4rem,2.6vw,2rem)/1.1 var(--display);
+  letter-spacing:-.03em}
+.view__txt h3::after{content:none}
+.icon{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;cursor:pointer;
+  background:var(--card);border:1px solid var(--hair);color:var(--ink);
+  font:700 1rem/1 var(--display);transition:border-color .25s,color .25s}
+.icon:hover{border-color:var(--gold);color:var(--gold)}
+.icon[disabled]{opacity:.35;cursor:default}
+
+/* ── motion ───────────────────────────────────────────────────────── */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes comeThrough{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  /* `backwards`, never `both`: a filled animation would outrank the
+     .transit rules below and the copy could never fade out again */
+  .hero .bar{animation:fade .8s ease backwards}
+  .hero__head{animation:rise .95s var(--ease) .15s backwards}
+  @supports (animation-timeline:view()){
+    .plate .fig,.plate__body,.card{animation:rise linear both;animation-timeline:view();
+      animation-range:entry 4% entry 44%}
+  }
+}
+/* The band is placed by negative delays, so pausing leaves it whole and still.
+   This is the ONLY thing that ever stops it: hover does not. */
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;transition:none!important}
+  .tile{animation-duration:var(--dur)!important;animation-play-state:paused!important}
+  .plate-dive{display:none}
+}
+
+/* ── collapse ─────────────────────────────────────────────────────── */
+@media (max-width:1100px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .card{grid-column:span 1}
+  .visit__cols{grid-template-columns:1fr}
+  .contact{padding-left:0;padding-top:22px;border-left:0;border-top:1px solid var(--rule)}
+}
+@media (max-width:680px){
+  .bar{gap:12px}
+  .ghost{padding:10px 15px;letter-spacing:.1em;font-size:.62rem}
+  .cta{padding:6px 18px 6px 6px;font-size:.7rem}
+  .cta i{width:34px;height:34px}
+  .plate,.view__inner,.grid{grid-template-columns:1fr}
+  .plate .fig img{max-width:300px}
+  .card .fig{min-height:0}
+  .card .fig img{max-height:none;width:100%}
+}
+</style>
+</head>
+<body>
+
+<section class="screen hero" id="hero">
+  <div class="wrap">
+    <header class="bar">
+      <a class="wm" href="#hero">Stacie&rsquo;s<small>Vintage Emporium</small></a>
+      <a class="ghost" href="#visiting">Visiting</a>
+    </header>
+    <div class="hero__head">
+      <div>
+        <p class="label">By appointment in Hudson, New York</p>
+        <h1>An American collection of French decorative arts, <em>shown not sold</em></h1>
+      </div>
+      <a class="cta" href="#catalogue"><i>&#8594;</i>Enter the catalogue</a>
+    </div>
+  </div>
+  <div class="band-wrap">
+    <div class="band" id="band" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="screen cat-screen" id="catalogue">
+  <div class="cat-bar">
+    <div class="wrap">
+      <header class="bar">
+        <a class="wm" href="#hero">Stacie&rsquo;s<small>Vintage Emporium</small></a>
+        <a class="ghost" href="#hero">Back to the window</a>
+      </header>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <main class="cat">
+      <div class="cat__head">
+        <h1>The Catalogue</h1>
+        <p>16 pieces, Empire to Art Nouveau. Most were made in Paris and
+        Nancy. Three were made here, in New York, by Charles-Honor&eacute; Lannuier,
+        who trained in Paris and emigrated in 1803.</p>
+      </div>
+
+        <article class="plate" data-plate id="plate-1">
+          <figure class="fig"><img src="cells/01.jpg" data-full="plates/01.jpg" alt="A large Sèvres porcelain vase of Medici form with gilt-bronze handles, painted with a landscape view of a park."></figure>
+          <div class="plate__body">
+        <p class="no">Plate I <span class="ref">ref. 10412</span></p>
+        <h3>Medici vase, with the park at Saint-Cloud</h3>
+        <p class="origin">Sèvres Manufactory, Paris. Hard-paste porcelain, 1811. One of a pair</p>
+        <div class="hist">
+          <p>Sèvres belonged to the state, and from 1800 it was run by Alexandre Brongniart, a mineralogist who abandoned the old soft paste for hard porcelain and turned the works toward enormous display vases painted like easel pictures. The Medici shape is borrowed from an antique marble krater, a form French potters had been copying for a century before this one was thrown.</p>
+          <p>The reserve holds a topographical view of the park at Saint-Cloud, an imperial residence. Vases on this scale were rarely sold. They were given, as presents from the emperor's own manufactory, and the gold is laid on in several grades and burnished selectively so that matt and bright gilding sit side by side.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Sèvres Manufactory (French, 1740-present)</dd>
+          <dt>Medium</dt><dd>Hard-paste porcelain decorated in polychrome enamels, gold, gilt bronze</dd>
+          <dt>Dimensions</dt><dd>Overall (confirmed): 27 1/4 x 18 1/2 x 18 1/2 in. (69.2 x 47 x 47 cm)</dd>
+        </dl>
+            <button class="trigger pill-btn" type="button">Look closer</button>
+          </div>
+        </article>
+      <div class="grid">
+
+          <article class="card" data-plate id="plate-2">
+            <figure class="fig"><img src="cells/02.jpg" data-full="plates/02.jpg" alt="An Empire coin cabinet in dark mahogany, its architectural front inlaid and mounted with silver ornament." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate II</p>
+              <h3>Coin cabinet</h3>
+              <p class="origin">Designed by Charles Percier (1764-1838), Paris. Mahogany with applied and inlaid silver, c. 1809-19</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate II <span class="ref">ref. 10588</span></p>
+        <h3>Coin cabinet</h3>
+        <p class="origin">Designed by Charles Percier (1764-1838), Paris. Mahogany with applied and inlaid silver, c. 1809-19</p>
+        <div class="hist">
+          <p>Percier, with Fontaine, invented the Empire style and then published it. They were Napoleon's architects, and the engraved designs they issued carried the manner across Europe faster than any piece of furniture could. A coin cabinet is furniture built around a collection: shallow drawers for medals behind a front treated like the elevation of a small building.</p>
+          <p>The silver is the surprise. Empire furniture is mahogany and gilt bronze almost by definition, and silver against dark mahogany is a deliberately colder, more antique effect. The mahogany itself was political: imported, costly, and increasingly hard to get once the Continental blockade closed the ports, which pushed Paris makers toward native and North African woods.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Charles Percier (French, Paris 1764-1838 Paris)</dd>
+          <dt>Medium</dt><dd>Mahogany (probably Swietenia mahagoni), applied and inlaid silver</dd>
+          <dt>Dimensions</dt><dd>Overall: 35 1/2 × 19 3/4 × 14 3/4 in. (90.2 × 50.2 × 37.5 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate II, Coin cabinet"></button>
+          </article>
+          <article class="card" data-plate id="plate-3">
+            <figure class="fig"><img src="cells/10.jpg" data-full="plates/10.jpg" alt="Mahogany armchair with curved arms, a crossed-stick back and tapering front legs, photographed against a pale grey ground." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate III</p>
+              <h3>Armchair</h3>
+              <p class="origin">Charles-Honor&eacute; Lannuier, New York. Mahogany, c. 1810</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate III <span class="ref">ref. 10730</span></p>
+        <h3>Armchair</h3>
+        <p class="origin">Charles-Honor&eacute; Lannuier, New York. Mahogany, c. 1810</p>
+        <div class="hist">
+          <p>Lannuier was born outside Paris in 1779 and trained in the Parisian trade, where his elder brother was already a cabinetmaker. He sailed for New York in 1803 and worked there until he died in 1819, sixteen years in which he sold Parisian furniture to Americans who wanted Paris without the crossing.</p>
+          <p>The chair is plain mahogany with no gilding anywhere on it. The back is open, the front legs taper, the back legs sweep out behind. It is the Greek chair that French designers had been drawing from vase paintings since the 1790s, built by a man who had learned the form at its source and then had to explain it to a new market.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Charles-Honoré Lannuier (France 1779-1819 New York)</dd>
+          <dt>Medium</dt><dd>Mahogany</dd>
+          <dt>Dimensions</dt><dd>32 7/8 x 22 1/8 x 19 in. (83.5 x 56.2 x 48.3 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate III, Armchair"></button>
+          </article>
+          <article class="card" data-plate id="plate-4">
+            <figure class="fig"><img src="cells/03.jpg" data-full="plates/03.jpg" alt="A tall fall-front secretary built in the shape of a lyre, in honey-coloured walnut, with black ebonized arms rising to gilt capitals and a row of pale turned spindles standing in for the strings." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate IV</p>
+              <h3>Secretary (sécretaire à abattant)</h3>
+              <p class="origin">Unattributed, probably Viennese. Walnut, parcel-ebonized, with gilt bronze, c. 1815-20</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate IV <span class="ref">ref. 10866</span></p>
+        <h3>Secretary (sécretaire à abattant)</h3>
+        <p class="origin">Unattributed, probably Viennese. Walnut, parcel-ebonized, with gilt bronze, c. 1815-20</p>
+        <div class="hist">
+          <p>The case is a lyre. Two ebonized arms rise from the plinth and curve out to gilt capitals, and between them a row of pale turned spindles stands in for the strings. A <i>sécretaire à abattant</i> is a fall-front writing cabinet: the panel below the strings drops forward on hinges to make the writing surface, and the drawers and pigeonholes are behind it.</p>
+          <p>It is the Empire vocabulary, columns, capitals and a dentilled cornice, built at domestic scale in local walnut instead of imperial mahogany and ormolu. That is the Biedermeier manner, and the figure of the walnut is left to do most of the work. It stands eight feet nine inches, and the museum that recorded it notes later additions, so some of what you see is not of 1815.</p>
+        </div>
+        <dl class="specs">
+          <dt>Medium</dt><dd>Walnut, parcel-ebonized and mounted with gilt bronze; leather, glass, brass</dd>
+          <dt>Dimensions</dt><dd>105 x 37 x 21 in. (266.7 x 94 x 53.3 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate IV, Secretary (sécretaire à abattant)"></button>
+          </article>
+          <article class="card" data-plate id="plate-5">
+            <figure class="fig"><img src="cells/13.jpg" data-full="plates/13.jpg" alt="Mahogany side chair with a lyre-shaped back, brass inlay, gilded detail and a red cushion, against a pale grey ground." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate V</p>
+              <h3>Side chair</h3>
+              <p class="origin">Charles-Honor&eacute; Lannuier, New York. Mahogany with gilded gesso and brass inlay, 1815-19</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate V <span class="ref">ref. 11024</span></p>
+        <h3>Side chair</h3>
+        <p class="origin">Charles-Honor&eacute; Lannuier, New York. Mahogany with gilded gesso and brass inlay, 1815-19</p>
+        <div class="hist">
+          <p>Six years later than the plain armchair and from the same workshop, this is Lannuier at the richer end of his range: gilded gesso, brass let into the mahogany, a lyre filling the back.</p>
+          <p>The lyre is Greek again, but the handling is not austere. By the second decade of the century the fashionable Paris interior had grown heavier and more gilded, and the New York trade followed. The chair was made within four years of his death and shows how far his work had travelled from the chair above.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Charles-Honoré Lannuier (France 1779-1819 New York)</dd>
+          <dt>Medium</dt><dd>Mahogany, mahogany veneer, gilded gesso, brass with maple</dd>
+          <dt>Dimensions</dt><dd>33 3/8 x 18 x 19 1/4 in. (84.8 x 45.7 x 48.9 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate V, Side chair"></button>
+          </article>
+          <article class="card" data-plate id="plate-6">
+            <figure class="fig"><img src="cells/16.jpg" data-full="plates/16.jpg" alt="Pier table with a white marble top, gilded winged figures at the front corners and a mirrored back panel." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate VI</p>
+              <h3>Pier table</h3>
+              <p class="origin">Charles-Honor&eacute; Lannuier, New York. Mahogany with gilded brass, marble and plate glass, 1815-19</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate VI <span class="ref">ref. 11193</span></p>
+        <h3>Pier table</h3>
+        <p class="origin">Charles-Honor&eacute; Lannuier, New York. Mahogany with gilded brass, marble and plate glass, 1815-19</p>
+        <div class="hist">
+          <p>A pier table stands against the pier, the stretch of wall between two windows. It is furniture for a position rather than a purpose, and nothing of consequence was meant to happen on it.</p>
+          <p>Hence the mirror set into the back, which throws the window light back into the room and doubles the gilded figures standing at the front corners. The top is marble, the carcase mahogany, and the whole thing is built to be seen from one side only.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Charles-Honoré Lannuier (France 1779-1819 New York)</dd>
+          <dt>Medium</dt><dd>Mahogany, mahogany veneer, pine, tulip poplar, maple, marble, gilded brass, die-stamped brass, plate glass</dd>
+          <dt>Dimensions</dt><dd>35 1/4 x 48 1/2 x 21 in. (89.5 x 123.2 x 53.3 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate VI, Pier table"></button>
+          </article>
+          <article class="card" data-plate id="plate-7">
+            <figure class="fig"><img src="cells/04.jpg" data-full="plates/04.jpg" alt="A gilt-bronze mantel clock with a standing figure of George Washington beside the dial, an eagle above, and a relief panel on the plinth." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate VII</p>
+              <h3>Mantel clock, with Washington</h3>
+              <p class="origin">Dubuc, Rue Michel le Comte, Paris. Gilt bronze, 1815-20</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate VII <span class="ref">ref. 11307</span></p>
+        <h3>Mantel clock, with Washington</h3>
+        <p class="origin">Dubuc, Rue Michel le Comte, Paris. Gilt bronze, 1815-20</p>
+        <div class="hist">
+          <p>Paris had a clock industry that worked for export, and a large part of its figural mantel clocks went to the United States. Dubuc's workshop is the best known of them: cases modelled, cast, chased and gilded in Paris, with subjects chosen for American parlours and shipped across an ocean to sit on them.</p>
+          <p>A clock like this is bronze first and clock second. The <i>bronzier</i> made the case and bought in the movement to fit it. The Met keeps it in the American Wing rather than with European decorative arts, which records the fact that it was made in one country to be lived with in another.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Dubuc (active ca. 1780-1819)</dd>
+          <dt>Medium</dt><dd>Gilt bronze</dd>
+          <dt>Dimensions</dt><dd>19 x 14 1/8 in. (48.3 x 35.9 cm)</dd>
+        </dl>
+        <p class="detail"><b>What to look for</b>Three inscriptions, all legible in the photograph. The dial is signed <i>Dubuc, Rue Michel le Comte N.33, A Paris</i>. The swag below it reads <i>Washington. First in War, First in Peace, First in the Hearts of his Countrymen</i>. And the plinth under the eagle is lettered E PLURIBUS UNIM. The Paris founder, working from a motto in a language he did not read, cut an M where a U belongs.</p>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate VII, Mantel clock, with Washington"></button>
+          </article>
+          <article class="card" data-plate id="plate-8">
+            <figure class="fig"><img src="cells/05.jpg" data-full="plates/05.jpg" alt="A Sèvres porcelain vase of Gothic-revival form, painted in colours and gold and mounted in gilt bronze." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate VIII</p>
+              <h3>Vase gothique Fragonard</h3>
+              <p class="origin">Sèvres Manufactory, Paris. Manufactured 1832, decorated 1844. One of a pair</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate VIII <span class="ref">ref. 11442</span></p>
+        <h3>Vase gothique Fragonard</h3>
+        <p class="origin">Sèvres Manufactory, Paris. Manufactured 1832, decorated 1844. One of a pair</p>
+        <div class="hist">
+          <p>Made in one reign and painted in another, twelve years apart. Sèvres kept undecorated vase bodies in store and finished them when an occasion appeared, so the factory record for a single object can carry two dates separated by a change of government.</p>
+          <p>The shape is catalogued as <i>gothique</i> and named for Alexandre-Évariste Fragonard, son of the painter, who designed forms for the manufactory in these years. It belongs to the troubadour taste: a nineteenth-century France inventing a Middle Ages more decorative than the real one, in hard-paste porcelain, which the real one did not have.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Sèvres Manufactory (French, 1740-present)</dd>
+          <dt>Medium</dt><dd>Hard-paste porcelain decorated in polychrome enamels, gold, gilt bronze</dd>
+          <dt>Dimensions</dt><dd>Overall (confirmed): 14 5/16 x 12 3/4 x 7 3/8 in. (36.4 x 32.4 x 18.7 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate VIII, Vase gothique Fragonard"></button>
+          </article>
+          <article class="card" data-plate id="plate-9">
+            <figure class="fig"><img src="cells/06.jpg" data-full="plates/06.jpg" alt="A tall twelve-light standing candelabrum with a green malachite shaft and gilt and patinated bronze mounts." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate IX</p>
+              <h3>Twelve-light torchère</h3>
+              <p class="origin">Pierre-Philippe Thomire (1751-1843), Paris. Malachite and bronze, c. 1840. One of a pair</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate IX <span class="ref">ref. 11590</span></p>
+        <h3>Twelve-light torchère</h3>
+        <p class="origin">Pierre-Philippe Thomire (1751-1843), Paris. Malachite and bronze, c. 1840. One of a pair</p>
+        <div class="hist">
+          <p>Thomire was the greatest <i>bronzier</i> of the age. He chased mounts for Louis XVI's Sèvres, survived the Revolution, furnished Napoleon's palaces and was still working in his eighties, which is when this was made: eight and a half feet of stone and bronze, built to light a room before gas reached it.</p>
+          <p>The malachite is not solid. It is a veneer, sawn into thin plates and laid over a copper core with the banding matched so the green appears to run continuously around the shaft. The technique is Russian and so is the stone, from the Urals, and the fashion for it travelled west with the mineral.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Pierre Philippe Thomire (French, Paris 1751-1843 Paris)</dd>
+          <dt>Medium</dt><dd>Malachite veneered on copper, patinated bronze, gilt bronze</dd>
+          <dt>Dimensions</dt><dd>Overall: 8 ft. 6 in. × 16 7/8 in. × 16 7/8 in. (259.1 × 42.9 × 42.9 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate IX, Twelve-light torchère"></button>
+          </article>
+          <article class="card" data-plate id="plate-10">
+            <figure class="fig"><img src="cells/07.jpg" data-full="plates/07.jpg" alt="A bronze sculpture of a tiger walking, its head low and body extended." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate X</p>
+              <h3>Walking Tiger</h3>
+              <p class="origin">Antoine-Louis Barye (1795-1875), Paris. Sand-cast bronze, modelled 1841</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate X <span class="ref">ref. 11742</span></p>
+        <h3>Walking Tiger</h3>
+        <p class="origin">Antoine-Louis Barye (1795-1875), Paris. Sand-cast bronze, modelled 1841</p>
+        <div class="hist">
+          <p><i>Animalier</i> was not a compliment when it was coined. Barye dissected at the Jardin des Plantes and modelled animals moving rather than posed, and the Salon jury disliked the results enough to refuse him for years. The tiger is caught mid-stride, with the weight carried forward where a conventional sculptor would have balanced it.</p>
+          <p>It is sand-cast, not cast by the lost-wax method: the model is pressed into fine sand in sections and survives the casting, so it can be used again. Barye ran his own foundry and sold the results himself in several sizes, which makes his bronzes original sculpture and a product line at the same time.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Antoine-Louis Barye (French, Paris 1795-1875 Paris)</dd>
+          <dt>Medium</dt><dd>Bronze (sand-cast)</dd>
+          <dt>Dimensions</dt><dd>8 1/4 × 16 1/2 in., 11.5 lb. (21 × 41.9 cm, 5.2 kg)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate X, Walking Tiger"></button>
+          </article>
+          <article class="card" data-plate id="plate-11">
+            <figure class="fig"><img src="cells/11.jpg" data-full="plates/11.jpg" alt="Armchair with an ebonised and gilded frame and figured silk upholstery in rose and gold, photographed against a grey ground." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate XI</p>
+              <h3>Armchair</h3>
+              <p class="origin">Auguste-&Eacute;mile Rinquet-Leprince, Paris. Fruitwood and ebonised walnut with gilt bronze, c. 1843</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate XI <span class="ref">ref. 11896</span></p>
+        <h3>Armchair</h3>
+        <p class="origin">Auguste-&Eacute;mile Rinquet-Leprince, Paris. Fruitwood and ebonised walnut with gilt bronze, c. 1843</p>
+        <div class="hist">
+          <p>Rinquet-Leprince ran a Paris workshop that sold heavily to American customers in the 1840s. The business later moved to New York under his son-in-law L&eacute;on Marcotte, but this chair was made in Paris, part of a suite that crossed the Atlantic as a set.</p>
+          <p>The frame is fruitwood and ebonised walnut with gilt-bronze mounts, cut in the curving Louis XV manner that came back into fashion under Louis-Philippe. Reviving the previous century was the point. A client buying this in 1843 was buying the eighteenth century, made new.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Auguste-Emile Rinquet-Leprince (1801-1886)</dd>
+          <dt>Medium</dt><dd>Applewood or pearwood, ebonized walnut, beech, and gilt bronze mounts</dd>
+          <dt>Dimensions</dt><dd>38 1/2 x 23 1/4 x 26 1/8 in. (97.8 x 59.1 x 66.4 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate XI, Armchair"></button>
+          </article>
+          <article class="card" data-plate id="plate-12">
+            <figure class="fig"><img src="cells/12.jpg" data-full="plates/12.jpg" alt="Long sofa with a serpentine back, ebonised and gilded frame, covered in rose and gold figured silk, against a cream ground." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate XII</p>
+              <h3>Sofa</h3>
+              <p class="origin">Auguste-&Eacute;mile Rinquet-Leprince, Paris. Fruitwood and ebonised walnut with gilt bronze, c. 1843</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate XII <span class="ref">ref. 12033</span></p>
+        <h3>Sofa</h3>
+        <p class="origin">Auguste-&Eacute;mile Rinquet-Leprince, Paris. Fruitwood and ebonised walnut with gilt bronze, c. 1843</p>
+        <div class="hist">
+          <p>The sofa from the same Paris suite as the armchair, with the same ebonised frame and gilt-bronze mounts and the same serpentine line running through the back.</p>
+          <p>What makes it unusual is underneath. The original under-upholstery survives along with the show cover, which almost never happens: seat furniture is normally restuffed every generation or two and the first fabric is the first thing to go. The silk on it now is the silk it left the workshop with.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Auguste-Emile Rinquet-Leprince (1801-1886)</dd>
+          <dt>Medium</dt><dd>Applewood or pearwood, ebonized walnut, beech, gilt-bronze mounts; original under upholstery and show cover</dd>
+          <dt>Dimensions</dt><dd>36 1/4 x 62 1/2 x 29 in. (92.1 x 158.8 x 73.7 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate XII, Sofa"></button>
+          </article>
+          <article class="card" data-plate id="plate-13">
+            <figure class="fig"><img src="cells/08.jpg" data-full="plates/08.jpg" alt="A long low jardinière in mixed metals, gilt and silvered and patinated, with Japanese-inspired ornament." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate XIII</p>
+              <h3>Jardinière</h3>
+              <p class="origin">Émile Reiber (1826-1893). Gilt, silvered and patinated copper with gilt bronze, c. 1878</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate XIII <span class="ref">ref. 12178</span></p>
+        <h3>Jardinière</h3>
+        <p class="origin">Émile Reiber (1826-1893). Gilt, silvered and patinated copper with gilt bronze, c. 1878</p>
+        <div class="hist">
+          <p>Japan had been closed, and then it was not. After the Paris exhibitions of 1867 and 1878 filled with Japanese metalwork, French makers answered with <i>japonisme</i>: not copies, but French objects built on Japanese habits of asymmetry, empty ground and ornament placed off-centre.</p>
+          <p>The idea the Paris trade took hardest was colour in metal. Japanese smiths alloyed and patinated to get several colours into one object, and here gilt, silver and patinated copper are used together for the same purpose. The collection record names no country for the piece; Reiber designed metalwork in Paris in exactly this manner.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Emile Reiber (1826-1893)</dd>
+          <dt>Medium</dt><dd>Gilt, silvered, and patinated copper and gilt bronze</dd>
+          <dt>Dimensions</dt><dd>5 1/8 x 15 3/4 x 11 1/8 in.  (13 x 40 x 28.3 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate XIII, Jardinière"></button>
+          </article>
+          <article class="card" data-plate id="plate-14">
+            <figure class="fig"><img src="cells/14.jpg" data-full="plates/14.jpg" alt="Tall silver table clock in the form of a Gothic shrine, with enamelled dial, hardstone columns and a gilded figure on the spire." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate XIV</p>
+              <h3>Table clock with calendar</h3>
+              <p class="origin">Lucien Falize, Paris. Silver, enamelled gold, hardstones, rock crystal and amethyst, 1881</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate XIV <span class="ref">ref. 12310</span></p>
+        <h3>Table clock with calendar</h3>
+        <p class="origin">Lucien Falize, Paris. Silver, enamelled gold, hardstones, rock crystal and amethyst, 1881</p>
+        <div class="hist">
+          <p>Falize was a Paris goldsmith working at the top of the trade, and this is a goldsmith's object rather than a clockmaker's. The case is silver with enamelled gold, hardstones, rock crystal, amethysts and diamonds, built as a Gothic shrine with a figure standing on the spire.</p>
+          <p>It stands a little under half a metre high and tells the date as well as the time. Nineteenth-century Paris made a speciality of this: medieval form executed with techniques no medieval workshop had, for clients who wanted the Middle Ages without the inconvenience.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Lucien Falize (French, Paris 1839-1897 Paris)</dd>
+          <dt>Medium</dt><dd>Case: silver, partly enameled gold, hardstones, rock crystal, amethysts, and diamonds; movement: brass and steel</dd>
+          <dt>Dimensions</dt><dd>Overall: 18 1/2 × 7 × 7 in. (47 × 17.8 × 17.8 cm)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate XIV, Table clock with calendar"></button>
+          </article>
+          <article class="card" data-plate id="plate-15">
+            <figure class="fig"><img src="cells/15.jpg" data-full="plates/15.jpg" alt="Low wall cabinet in dark wood, carved with cow parsley stems, the door inlaid with a marquetry panel of a moth." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate XV</p>
+              <h3>&ldquo;Ombellif&egrave;res&rdquo; cabinet</h3>
+              <p class="origin">&Eacute;mile Gall&eacute;, Nancy. Carved beech with marquetry of maple, chestnut, satinwood and walnut, c. 1900</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate XV <span class="ref">ref. 12461</span></p>
+        <h3>&ldquo;Ombellif&egrave;res&rdquo; cabinet</h3>
+        <p class="origin">&Eacute;mile Gall&eacute;, Nancy. Carved beech with marquetry of maple, chestnut, satinwood and walnut, c. 1900</p>
+        <div class="hist">
+          <p>Cow parsley, which is what ombellif&egrave;res means here: the umbel-flowered plants of the roadside. Gall&eacute; carved the stems into the frame so the whole cabinet grows out of a hedgerow weed, and inlaid the door with a moth.</p>
+          <p>The marquetry uses four kinds of maple alongside chestnut, satinwood and walnut, chosen for figure rather than colour. Gall&eacute; ran a glassworks, a pottery and a cabinet shop at Nancy and took his ornament from the plants of Lorraine, which he knew as a trained botanist.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Emile Gallé (French, Nancy 1846-1904 Nancy)</dd>
+          <dt>Medium</dt><dd>Case and carved elements: Beech (stained)   
+Back: Plywood (veneered with Zebrano) 
+Veneer on Door: Different types of Maple (maple-curly, tiger-maple, maple-quilted, birds eye), European Chestnut, Satinwood, Walnut</dd>
+          <dt>Dimensions</dt><dd>40 × 49 5/16 × 11 5/8 in., 37 lb. (101.6 × 125.3 × 29.5 cm, 16.8 kg)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate XV, &ldquo;Ombellif&egrave;res&rdquo; cabinet"></button>
+          </article>
+          <article class="card" data-plate id="plate-16">
+            <figure class="fig"><img src="cells/09.jpg" data-full="plates/09.jpg" alt="A tall slender Art Nouveau glass vase with crocus flowers rendered in layers of coloured glass." loading="lazy"></figure>
+            <div class="card__cap">
+              <p class="no">Plate XVI</p>
+              <h3>&ldquo;Autumn Crocus&rdquo; vase</h3>
+              <p class="origin">Émile Gallé (1846-1904), Nancy. Cased and cut glass, c. 1900</p>
+            </div>
+            <div class="plate__body card__full">
+        <p class="no">Plate XVI <span class="ref">ref. 12597</span></p>
+        <h3>&ldquo;Autumn Crocus&rdquo; vase</h3>
+        <p class="origin">Émile Gallé (1846-1904), Nancy. Cased and cut glass, c. 1900</p>
+        <div class="hist">
+          <p>Gallé worked at Nancy and made glass carry botany. He knew plants the way a botanist knows them, grew them, and took the structure of his ornament from how a thing actually grows rather than from a pattern book. Art Nouveau in his hands is less a style than an argument about where ornament should come from.</p>
+          <p>The colour is in the glass, not on it. Layers of coloured glass are cased one over another while hot, then cut back with wheel and acid until the design is revealed by removal. Cameo glass is slower and dearer than painting a surface, and it is the reason a vase of his is signed in the glass itself.</p>
+        </div>
+        <dl class="specs">
+          <dt>Maker</dt><dd>Emile Gallé (French, Nancy 1846-1904 Nancy)</dd>
+          <dt>Medium</dt><dd>Glass</dd>
+          <dt>Dimensions</dt><dd>17 3/8 × 4 5/8 × 4 5/8 in., 5.6 lb. (44.1 × 11.7 × 11.7 cm, 2.5 kg)</dd>
+        </dl>
+            </div>
+            <button class="trigger card__hit" type="button" aria-label="Open plate XVI, &ldquo;Autumn Crocus&rdquo; vase"></button>
+          </article>
+      </div>
+    </main>
+
+    <section class="visit" id="visiting">
+      <h2>Seeing them in person.</h2>
+      <div class="visit__cols">
+        <p>One party at a time, on weekday afternoons. Objects are shown out of their cases
+        where handling allows it, and most of them allow it. Questions about an object, its
+        history or its attribution are welcome.</p>
+        <div class="contact">
+          <address class="addr">212 Larkin Street<br>Hudson, New York 12534</address>
+          <a class="mail" href="mailto:stacie800965@gmail.com">stacie800965@gmail.com</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Stacie&rsquo;s Vintage Emporium, 212 Larkin Street, Hudson NY</span>
+      <span>Nothing on this page is for sale.</span>
+    </footer>
+  </div>
+</section>
+
+<div class="view" id="view" role="dialog" aria-modal="true" aria-label="Enlarged plate">
+  <div class="view__inner">
+    <div class="view__bar">
+      <button class="icon" id="prev" type="button" aria-label="Previous plate">&#8592;</button>
+      <button class="icon" id="next" type="button" aria-label="Next plate">&#8594;</button>
+      <button class="icon" id="shut" type="button" aria-label="Close">&#215;</button>
+    </div>
+    <figure class="fig" id="viewFig"></figure>
+    <div class="view__txt" id="viewTxt"></div>
+  </div>
+</div>
+
+<script>
+document.documentElement.className += ' js';
+var BAND = null;   /* the landing row, once it has been laid out */
+
+/* ── the curved band ──────────────────────────────────────────────────
+ * Ported from the React TiltedGridHero. A tile is one animation carrying
+ * SLICES flat facets round the cylinder, so the facets cannot drift apart.
+ * Only the layout maths and the image hand-off are JS. */
+(function(){
+  var band = document.getElementById('band');
+  if(!band) return;
+
+  var SLICES = 16;     /* facets per tile: fewer and the corners show along
+                          the top and bottom edges of the end tiles */
+  var CAMERA = 1.6;    /* camera distance as a multiple of the radius */
+  var MAXW   = 56;     /* a tile never exceeds this share of the width */
+  var TILE_H = 36;     /* tile height, as a share of the band's height */
+  var ASPECT = 1.25;   /* tile width over tile height */
+  var GAP    = 7;      /* space between tiles, as a share of tile height */
+  var AXIS   = 50;     /* vertical centre of the row */
+  var CURVE  = 72;     /* degrees bent round by the frame's edge */
+  var FADE   = 11;     /* end fade width, as a share of the width */
+  var SPEED  = 4.4;    /* seconds to advance by one tile */
+
+  var SRC = ["tiles/01.jpg","tiles/02.jpg","tiles/10.jpg","tiles/03.jpg","tiles/13.jpg","tiles/16.jpg","tiles/04.jpg","tiles/05.jpg","tiles/06.jpg","tiles/07.jpg","tiles/11.jpg","tiles/12.jpg","tiles/08.jpg","tiles/14.jpg","tiles/15.jpg","tiles/09.jpg"];
+  var bend = CURVE * Math.PI / 180;
+  function arc(b){ return (CAMERA - 1 + Math.cos(b)) / (2 * CAMERA * Math.sin(b)); }
+
+  var sheet = document.createElement('style');
+  document.head.appendChild(sheet);
+  var mask = 'linear-gradient(90deg,transparent,#000 ' + FADE + '%,#000 ' +
+             (100 - FADE) + '%,transparent)';
+  band.style.webkitMaskImage = mask;
+  band.style.maskImage = mask;
+  SRC.forEach(function(s){ var p = new Image(); p.src = s; });
+
+  var built = null, live = null, locked = false;
+  function build(){
+    if(locked) return;   /* never relay the row mid-entrance */
+    var W = band.clientWidth, H = band.clientHeight;
+    if(!W || !H) return;
+    var h = Math.min(TILE_H / 100 * H, (MAXW / 100 * W) / ASPECT);
+    var R = W * arc(bend);
+    if(!(h > 0) || !(R > 0)) return;
+
+    var deg  = function(rad){ return rad * 180 / Math.PI; };
+    var unit = deg(h / R);                       /* arc one tile height spans */
+    var pitch = (ASPECT + GAP / 100) * unit;     /* arc from tile to tile */
+    var limit = deg(bend) + ASPECT * unit / 2;   /* past here a tile is off-screen */
+    var columns = Math.min(40, Math.max(2, Math.ceil(2 * limit / pitch)));
+    var sweep = columns * pitch / 2;             /* the loop reaches past limit, */
+    limit = Math.min(sweep, limit);              /* so tiles only wrap out of sight */
+
+    var key = [columns, sweep.toFixed(2), unit.toFixed(2), R.toFixed(0)].join('|');
+    if(key === built) return;
+    built = key;
+
+    var tw = h * ASPECT, sw = tw / SLICES, share = ASPECT / SLICES;
+    var dur = columns * SPEED;
+    /* out to the axis, round it, back in */
+    function turn(d){
+      return 'translateZ(' + R.toFixed(2) + 'px) rotateY(' + d.toFixed(4) +
+             'deg) translateZ(' + (-R).toFixed(2) + 'px)';
+    }
+    var hide = ((sweep - limit) / (2 * sweep || 1) * 100);
+    sheet.textContent =
+      '@keyframes bandOrbit{from{transform:' + turn(-sweep) + '}' +
+      'to{transform:' + turn(sweep) + '}' +
+      '0%,' + hide.toFixed(4) + '%,' + (100 - hide).toFixed(4) +
+      '%,100%{visibility:hidden}' +
+      (hide + 0.001).toFixed(4) + '%,' + (100 - hide - 0.001).toFixed(4) +
+      '%{visibility:visible}}';
+
+    band.style.perspective = (R * CAMERA).toFixed(2) + 'px';
+    band.style.perspectiveOrigin = '50% ' + AXIS + '%';
+    band.textContent = '';
+    var tiles = [];
+
+    for(var t = 0; t < columns; t++){
+      var first = columns - 1 - t;               /* order the tiles come on in */
+      var tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.style.cssText =
+        'left:calc(50% - ' + (tw / 2).toFixed(2) + 'px);' +
+        'top:calc(' + AXIS + '% - ' + (h / 2).toFixed(2) + 'px);' +
+        'width:' + tw.toFixed(2) + 'px;height:' + h.toFixed(2) + 'px;' +
+        '--dur:' + dur + 's;' +
+        'animation:' + (tile.orbit = 'bandOrbit ' + dur + 's linear ' +
+                                     (-t * SPEED) + 's infinite');
+
+      for(var k = 0; k < SLICES; k++){
+        var s = document.createElement('div');
+        s.className = 'slice';
+        /* every facet starts at the tile's centre, then turns to its own
+           place on the arc; a pixel of overlap keeps hairlines closed */
+        s.style.cssText =
+          'left:' + ((tw - sw) / 2).toFixed(2) + 'px;' +
+          'width:' + (k === SLICES - 1 ? sw : sw + 1).toFixed(2) + 'px;' +
+          'height:' + h.toFixed(2) + 'px;' +
+          'transform:' + turn((ASPECT / 2 - (k + 0.5) * share) * unit);
+        var im = document.createElement('img');
+        im.alt = ''; im.draggable = false;
+        im.src = SRC[first % SRC.length];
+        im.style.cssText = 'left:' + (-k * sw).toFixed(2) + 'px;' +
+          'width:' + tw.toFixed(2) + 'px;height:' + h.toFixed(2) + 'px';
+        s.appendChild(im);
+        tile.appendChild(s);
+      }
+
+      (function(el, firstIdx){
+        el.addEventListener('animationiteration', function(e){
+          /* elapsedTime counts whole laps, any missed event included */
+          var lap = Math.round(e.elapsedTime / dur);
+          var src = SRC[(lap * columns + firstIdx) % SRC.length];
+          var pics = el.getElementsByTagName('img');
+          for(var j = 0; j < pics.length; j++) pics[j].src = src;
+        });
+      })(tile, first);
+
+      tiles.push(tile);
+      band.appendChild(tile);
+    }
+    live = {tiles: tiles, ms: dur * 1000, sweep: sweep, limit: limit,
+            tw: tw, h: h, plate: null, ready: false,
+            fill: Math.max(W / tw, H / h) * 1.08};
+    band.style.opacity = 1;
+  }
+
+  /* Rolling plate one to the front.
+     Two things that look simpler do not work here. Spinning the row up by
+     raising its playback rate lands wherever the timer happens to fire,
+     and half a tile off centre is plain to see. Turning the whole row
+     rigidly on a wrapper is exact, but the arc spans more than the screen,
+     so tiles at the far end get carried past the camera and balloon.
+     What does work is moving every tile's own clock by one amount: the row
+     turns rigidly, each tile still wraps and hides itself on its own
+     keyframes, and the last step lands on the figure exactly. Phase comes
+     from the effect's computed progress, which accounts for each tile's
+     negative delay; currentTime alone does not. The tile that will arrive
+     soonest is picked while still out of sight on the right and handed
+     plate one's picture there, so the swap is never seen. */
+  function dock(done){
+    var s = live, i;
+    if(!s || !s.tiles.length){ done(); return; }
+    var anims = [];
+    for(i = 0; i < s.tiles.length; i++){
+      var a = s.tiles[i].getAnimations ? s.tiles[i].getAnimations()[0] : null;
+      if(!a || !a.effect){ done(); return; }   /* no Web Animations: cut through */
+      anims.push(a);
+    }
+
+    var ms = s.ms, sweep = s.sweep, base = [],
+        pick = -1, need = Infinity, spare = -1, spareNeed = Infinity;
+    for(i = 0; i < anims.length; i++){
+      var p = anims[i].effect.getComputedTiming().progress;
+      if(typeof p !== 'number'){ done(); return; }
+      var here = -sweep + p * 2 * sweep;            /* where this tile stands */
+      var far  = ((0 - here) / (2 * sweep)) * ms;   /* and how long to the centre */
+      if(far < 0) far += ms;
+      if(far < spareNeed){ spareNeed = far; spare = i; }
+      /* only a tile still off-screen, or deep in the end fade, can be given
+         a different picture without the change being seen */
+      if(here <= -s.limit * 0.92 && far < need){ need = far; pick = i; }
+    }
+    if(pick < 0){ pick = spare; need = spareNeed; }
+    if(!(need > 0)){ done(); return; }
+
+    locked = true;
+    var pics = s.tiles[pick].getElementsByTagName('img');
+    for(i = 0; i < pics.length; i++) pics[i].src = SRC[0];
+    s.tiles[pick].className = 'tile lead';
+    s.ready = true;
+
+    for(i = 0; i < anims.length; i++){
+      anims[i].pause();
+      base.push(Number(anims[i].currentTime) || 0);
+    }
+    var T = 400 + Math.min(1, need / ms) * 230, t0 = performance.now(),
+        over = false;
+    function settle(u){
+      for(var k = 0; k < anims.length; k++) anims[k].currentTime = base[k] + need * u;
+    }
+    function stop(){
+      if(over) return;
+      over = true;
+      settle(1);                     /* land on the figure, not near it */
+      done();
+    }
+    (function roll(at){
+      if(over) return;
+      var u = Math.min(1, (at - t0) / T);
+      settle(1 - Math.pow(1 - u, 3));   /* away at once, then settle */
+      if(u < 1) requestAnimationFrame(roll);
+      else stop();
+    })(t0);
+    /* if frames stop coming, the entrance still has to finish */
+    setTimeout(stop, T + 400);
+  }
+
+  /* The push. At rest the lead tile sits at dead centre, where the arc is
+     barely bent: a flat picture the same size sits within about three per
+     cent of it, so laying one over the tile and dropping the row reads as
+     the same object. From there it is one transform on one layer, which
+     the compositor can carry on its own. */
+  function dive(done){
+    var s = live;
+    if(!s || !s.ready){ done(); return; }
+    var el = document.createElement('img');
+    el.className = 'plate-dive';
+    el.alt = '';
+    el.src = SRC[0];
+    el.style.cssText =
+      'left:calc(50% - ' + (s.tw / 2).toFixed(2) + 'px);' +
+      'top:calc(' + AXIS + '% - ' + (s.h / 2).toFixed(2) + 'px);' +
+      'width:' + s.tw.toFixed(2) + 'px;height:' + s.h.toFixed(2) + 'px';
+    band.parentNode.appendChild(el);
+    s.plate = el;
+    void el.offsetWidth;          /* settle the start value, then push */
+    el.style.transform = 'scale(' + s.fill.toFixed(3) + ')';
+    /* once the row has faded there is no reason to keep rendering it */
+    setTimeout(function(){ band.style.visibility = 'hidden'; }, 240);
+    setTimeout(done, 700);
+  }
+
+  function reset(){
+    locked = false;
+    band.style.visibility = '';
+    if(!live) return;
+    live.ready = false;
+    if(live.plate && live.plate.parentNode){
+      live.plate.parentNode.removeChild(live.plate);
+      live.plate = null;
+    }
+    for(var i = 0; i < live.tiles.length; i++){
+      live.tiles[i].className = 'tile';
+      var a = live.tiles[i].getAnimations ? live.tiles[i].getAnimations()[0] : null;
+      if(a) a.play();                /* and away it goes again */
+    }
+  }
+
+  BAND = {dock: dock, dive: dive, reset: reset};
+
+  if(window.ResizeObserver) new ResizeObserver(build).observe(band);
+  else window.addEventListener('resize', build);
+  build();
+})();
+
+/* ── screens and the enlarged view ───────────────────────────────── */
+(function(){
+  var hero = document.getElementById('hero'),
+      cat  = document.getElementById('catalogue'),
+      body = document.body;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var busy = false;
+  function atCat(){ return !cat.hasAttribute('hidden'); }
+  function jump(id){
+    var el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+  }
+  function toCat(target, cinematic){
+    if(busy || atCat()){ if(target) jump(target); return; }
+    busy = true;
+    var land = function(){
+      hero.setAttribute('hidden','');
+      cat.removeAttribute('hidden');
+      body.classList.remove('transit');
+      body.classList.remove('diving');
+      if(BAND) BAND.reset();
+      cat.classList.add('enter');
+      window.scrollTo(0,0);
+      if(target) setTimeout(function(){ jump(target); }, 60);
+      setTimeout(function(){ cat.classList.remove('enter'); busy = false; }, 870);
+    };
+    /* a plain link cuts straight through; only the front door rolls */
+    if(reduce || !cinematic || !BAND){ land(); return; }
+    body.classList.add('transit');        /* the copy clears */
+    BAND.dock(function(){                 /* plate one rolls to the front */
+      body.classList.add('diving');       /* and the camera pushes into it */
+      BAND.dive(land);
+    });
+  }
+  function toHero(){
+    if(busy || !atCat()) return;
+    cat.setAttribute('hidden','');
+    hero.removeAttribute('hidden');
+    body.classList.remove('transit');
+    body.classList.remove('diving');
+    if(BAND) BAND.reset();
+    window.scrollTo(0,0);
+  }
+  cat.setAttribute('hidden','');
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if(id === 'catalogue'){ e.preventDefault(); toCat(null, true); }
+    else if(id === 'visiting'){ e.preventDefault(); toCat('visiting', false); }
+    else if(id === 'hero'){ e.preventDefault(); toHero(); }
+  });
+
+  var plates = Array.prototype.slice.call(document.querySelectorAll('[data-plate]'));
+  var view = document.getElementById('view'),
+      vFig = document.getElementById('viewFig'),
+      vTxt = document.getElementById('viewTxt'),
+      prev = document.getElementById('prev'),
+      next = document.getElementById('next'),
+      shut = document.getElementById('shut');
+  var at = -1, lastFocus = null;
+  function show(i){
+    if(i < 0 || i >= plates.length) return;
+    at = i;
+    var p = plates[i];
+    vFig.textContent = '';
+    var shot = p.querySelector('img').cloneNode(true);
+    if(shot.getAttribute('data-full')){        /* the cell is a grid device; */
+      shot.src = shot.getAttribute('data-full');   /* enlarged, show the photograph */
+      shot.removeAttribute('loading');
+    }
+    vFig.appendChild(shot);
+    var copy = p.querySelector('.plate__body').cloneNode(true);
+    var btn = copy.querySelector('.trigger');
+    if(btn) btn.remove();
+    copy.classList.remove('card__full');
+    vTxt.textContent = '';
+    vTxt.appendChild(copy);
+    prev.disabled = i === 0;
+    next.disabled = i === plates.length - 1;
+    if(!view.hasAttribute('open')){
+      lastFocus = document.activeElement;
+      view.setAttribute('open','');
+      body.style.overflow = 'hidden';
+    }
+    view.scrollTop = 0;
+    shut.focus();
+  }
+  function close(){
+    view.removeAttribute('open');
+    body.style.overflow = '';
+    var back = plates[at] && plates[at].querySelector('.trigger');
+    if(back) back.focus();
+    else if(lastFocus) lastFocus.focus();
+  }
+  plates.forEach(function(p,i){
+    var t = p.querySelector('.trigger');
+    if(t) t.addEventListener('click', function(){ show(i); });
+  });
+  prev.addEventListener('click', function(){ show(at - 1); });
+  next.addEventListener('click', function(){ show(at + 1); });
+  shut.addEventListener('click', close);
+  view.addEventListener('click', function(e){ if(e.target === view) close(); });
+  document.addEventListener('keydown', function(e){
+    if(!view.hasAttribute('open')) return;
+    if(e.key === 'Escape') close();
+    else if(e.key === 'ArrowLeft') show(at - 1);
+    else if(e.key === 'ArrowRight') show(at + 1);
+  });
+})();
+</script>
+</body>
+</html>
