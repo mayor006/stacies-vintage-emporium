@@ -84,6 +84,12 @@ a{color:inherit}
 .hero h1 em{font-style:normal;color:var(--gold)}
 
 .band-wrap{position:relative;flex:1 1 auto;min-height:clamp(240px,42vh,560px)}
+/* The curved row needs width to read as a cylinder. A phone has none: at
+   375px only two tiles survive and the far one balloons past the camera.
+   So the phone drops the row and holds up one object instead. */
+.hero__still{display:none;flex:1 1 auto;min-height:0;justify-content:center;
+  padding-block:clamp(8px,2vw,16px)}
+.hero__still img{display:block;width:100%;height:100%;object-fit:contain}
 .band{position:absolute;inset:0;opacity:0;pointer-events:none;
   transition:opacity .6s ease,transform 1s var(--ease)}
 .tile{position:absolute;transform-style:preserve-3d}
@@ -257,6 +263,13 @@ footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
   /* the row still fills what is left over; this only stops its minimum from
      pushing the action past the fold on a short phone */
   .band-wrap{min-height:clamp(200px,32vh,420px)}
+  .band-wrap{display:none}
+  .hero__still{display:flex}
+  /* every pixel taken from the copy and the action goes to the object */
+  .label{margin-bottom:9px;font-size:.6rem;letter-spacing:.2em}
+  .hero h1{font-size:1.44rem;letter-spacing:-.03em}
+  .hero__head{padding-block:2px 7px}
+  .hero__act{padding-block:10px 16px}
   .plate,.view__inner,.grid{grid-template-columns:1fr}
   .plate .fig img{max-width:300px}
   .card .fig{min-height:0}
@@ -279,6 +292,9 @@ footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
   </div>
   <div class="band-wrap">
     <div class="band" id="band" aria-hidden="true"></div>
+  </div>
+  <div class="wrap hero__still">
+    <img src="cells/01.jpg" alt="Medici vase painted with the park at Saint-Cloud, S&egrave;vres, 1811">
   </div>
   <div class="wrap hero__act">
     <a class="cta" href="#catalogue"><i>&#8594;</i>Enter the catalogue</a>
@@ -740,7 +756,11 @@ var BAND = null;   /* the landing row, once it has been laid out */
              (100 - FADE) + '%,transparent)';
   band.style.webkitMaskImage = mask;
   band.style.maskImage = mask;
-  SRC.forEach(function(s){ var p = new Image(); p.src = s; });
+  /* The row is hidden on a phone, where it is too narrow to read as a
+     cylinder, so its pictures are never fetched there either.  build() also
+     bails on its own, because a hidden band measures zero. */
+  if(window.matchMedia('(min-width:681px)').matches)
+    SRC.forEach(function(s){ var p = new Image(); p.src = s; });
 
   var built = null, live = null, locked = false;
   function build(){
