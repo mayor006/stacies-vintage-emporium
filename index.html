@@ -51,7 +51,9 @@ a{color:inherit}
 .wm small{display:block;margin-top:6px;font:600 .55rem/1 var(--display);
   letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
 .ghost{font:600 .68rem/1 var(--display);letter-spacing:.16em;text-transform:uppercase;
-  color:var(--muted);text-decoration:none;background:none;cursor:pointer;
+  color:var(--muted);text-decoration:none;background:var(--paper);cursor:pointer;
+  /* paper, not none: on the hero this pill sits over the window, where the
+     grey label falls to 3.33:1. Everywhere else the fill matches the page. */
   border:1px solid var(--hair);border-radius:999px;padding:12px 20px;
   transition:color .3s,border-color .3s}
 .ghost:hover{color:var(--gold);border-color:var(--rule)}
@@ -83,18 +85,20 @@ a{color:inherit}
   letter-spacing:-.034em;text-wrap:balance}
 .hero h1 em{font-style:normal;color:var(--gold)}
 
-/* An empty room behind the upper half, so the row has somewhere to be
-   instead of floating on blank paper. It is held at half strength and masked
-   away before the row reaches it, so the copy keeps its contrast and the
-   room dissolves rather than ending on an edge. */
+/* The room reads from the top edge, at full strength on the window side.
+   Gold on a sunlit window measures 1.0:1, identical luminance, so the copy
+   sits in its own pool of paper instead: an ellipse anchored at the top left
+   that is gone by the middle of the frame. The eyebrow lands back on clean
+   paper at 4.53:1 and the gold in the headline holds 3.88:1, while the half
+   of the picture worth looking at is never touched. */
 .hero__room{position:absolute;left:0;right:0;top:0;height:80%;z-index:0;
-  background:url(room/salon.webp) center top/cover no-repeat;opacity:.46;
-  /* Clear of the copy, in px not %, so a short window cannot slide the fade
-     up under the text: the gold eyebrow holds only 4.53:1 on bare paper and
-     any room behind it drops that under AA. It rises once the copy is past
-     and is gone again before the row ends. */
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 196px,rgba(0,0,0,.25) 290px,rgba(0,0,0,.6) 380px,#000 460px,#000 80%,transparent 97%);
-  mask-image:linear-gradient(180deg,transparent 0,transparent 196px,rgba(0,0,0,.25) 290px,rgba(0,0,0,.6) 380px,#000 460px,#000 80%,transparent 97%)}
+  background:
+    radial-gradient(120% 70% at 12% 0%,var(--paper) 0 50%,rgba(245,243,238,0) 85%),
+    url(room/salon.webp) center top/cover no-repeat;
+  opacity:.52;
+  /* it only has to leave before the row ends now */
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 80%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 80%,transparent 100%)}
 .band-wrap{position:relative;flex:1 1 auto;min-height:clamp(240px,42vh,560px)}
 /* The curved row needs width to read as a cylinder. A phone has none: at
    375px only two tiles survive and the far one balloons past the camera.
