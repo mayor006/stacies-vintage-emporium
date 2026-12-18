@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stacie&rsquo;s Vintage Emporium</title>
-<meta name="claude:search" content="A light two-screen site for an American dealer in nineteenth-century French decorative arts, in the Hudson Valley. The landing screen is a curved row of objects streaming around the inside of a cylinder, flat at the centre and bending toward the viewer at both ends; entering the catalogue rolls the first piece to the front and pushes through it. Inside: chairs, a sofa, cabinets, Sevres porcelain, ormolu, a Barye bronze, Galle glass and three New York pieces by the emigre cabinetmaker Charles-Honore Lannuier, each with its maker, materials, measurements and a short history, opened in an enlarged view with arrow keys. Warm white and gold, heavy geometric sans. Viewing by appointment in Hudson, New York. Nothing is for sale.">
+<meta name="claude:search" content="A light two-screen site for an American dealer in nineteenth-century French decorative arts, in the Texas Hill Country. The landing screen is a curved row of objects streaming around the inside of a cylinder, flat at the centre and bending toward the viewer at both ends; entering the catalogue rolls the first piece to the front and pushes through it. Inside: chairs, a sofa, cabinets, Sevres porcelain, ormolu, a Barye bronze, Galle glass and three New York pieces by the emigre cabinetmaker Charles-Honore Lannuier, each with its maker, materials, measurements and a short history, opened in an enlarged view with arrow keys. Warm white and gold, heavy geometric sans. Viewing by appointment in Fredericksburg, Texas. Nothing is for sale.">
 <!-- Plate photographs are public-domain (CC0) images from the collection of The
      Metropolitan Museum of Art, New York. CC0 waives attribution; the accession
      number for each plate is in plates.json alongside this file. The files under
@@ -213,9 +213,11 @@ body.diving .band-wrap{z-index:3}
 .visit__cols > p{margin:0;color:var(--muted);max-width:46ch;font-size:1.02rem}
 .contact{padding-left:clamp(18px,2.4vw,34px);border-left:1px solid var(--rule)}
 .addr{font-style:normal;font-size:1.04rem;line-height:1.65}
-.mail{display:inline-block;margin-top:1.1rem;color:var(--gold);text-decoration:none;
+.mail{display:block;width:fit-content;max-width:100%;margin-top:1.1rem;
+  color:var(--gold);text-decoration:none;
   font-size:1.04rem;border-bottom:1px solid var(--rule);word-break:break-word;
   transition:border-color .3s}
+.mail + .mail{margin-top:.5rem}
 .mail:hover{border-bottom-color:var(--gold)}
 footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
   flex-wrap:wrap;gap:8px 28px;justify-content:space-between;font-size:.76rem;
@@ -317,7 +319,7 @@ footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
       <a class="ghost" href="#visiting">Visiting</a>
     </header>
     <div class="hero__head">
-      <p class="label">By appointment in Hudson, New York</p>
+      <p class="label">By appointment in Fredericksburg, Texas</p>
       <h1>An American collection of French decorative arts, <em>shown not sold</em></h1>
     </div>
   </div>
@@ -352,7 +354,7 @@ footer{border-top:1px solid var(--hair);padding-block:26px 46px;display:flex;
       <div class="cat__head">
         <h1>The Catalogue</h1>
         <p>16 pieces, Empire to Art Nouveau. Most were made in Paris and
-        Nancy. Three were made here, in New York, by Charles-Honor&eacute; Lannuier,
+        Nancy. Three were made in New York by Charles-Honor&eacute; Lannuier,
         who trained in Paris and emigrated in 1803.</p>
       </div>
 
@@ -733,14 +735,15 @@ Veneer on Door: Different types of Maple (maple-curly, tiger-maple, maple-quilte
         where handling allows it, and most of them allow it. Questions about an object, its
         history or its attribution are welcome.</p>
         <div class="contact">
-          <address class="addr">212 Larkin Street<br>Hudson, New York 12534</address>
+          <address class="addr">406 Pfeiffer Street<br>Fredericksburg, Texas 78624</address>
+          <a class="mail" href="tel:+16292440891">(629)&nbsp;244-0891</a>
           <a class="mail" href="mailto:stacie800965@gmail.com">stacie800965@gmail.com</a>
         </div>
       </div>
     </section>
 
     <footer>
-      <span>Stacie&rsquo;s Vintage Emporium, 212 Larkin Street, Hudson NY</span>
+      <span>Stacie&rsquo;s Vintage Emporium, 406 Pfeiffer Street, Fredericksburg TX</span>
       <span>Nothing on this page is for sale.</span>
     </footer>
   </div>
